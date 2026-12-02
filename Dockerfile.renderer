@@ -1,0 +1,17 @@
+# Renderer kartu PNG untuk bot Telegram (lihat renderer/server.tsx). Hanya dipakai di jaringan internal compose.
+FROM node:26-alpine AS build
+WORKDIR /app
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY . .
+RUN node renderer/build.mjs
+
+FROM node:26-alpine
+WORKDIR /app
+# Hanya resvg (native) yang dibutuhkan saat jalan; React dan kode lain sudah ter-bundle.
+RUN npm init -y >/dev/null && npm install --omit=dev --no-audit --no-fund @resvg/resvg-js@2.6.2
+COPY --from=build /app/dist-renderer ./dist-renderer
+COPY renderer/fonts ./renderer/fonts
+USER node
+EXPOSE 4000
+CMD ["node", "dist-renderer/server.mjs"]

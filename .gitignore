@@ -1,0 +1,9 @@
+node_modules
+dist
+test-results
+playwright-report
+dist-renderer
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
